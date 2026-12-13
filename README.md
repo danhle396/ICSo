@@ -26,7 +26,7 @@ Thành viên: Lê Thành Danh (23CE010) · Phan Duy Luân (23CE041)
 | Tổng hợp (Quartus II 13.0sp1, one-hot) | 230 LE, 101 thanh ghi, Fmax 130.98 MHz |
 
 Chi tiết: [báo cáo (PDF)](paper/Nhom5_LETHANHDANH_FINAL.pdf) ·
-[slide](slides/Nhom5_LETHANHDANH_FINAL_slides.pptx) ·
+[slide](VKU-SLIDE_v4.pptx) ·
 [kế hoạch](PLAN.md) · [kịch bản test trên board](board_test_cases.md)
 
 ### Mã nguồn
@@ -52,5 +52,5 @@ cd quartus; quartus_sh -t run_quartus.tcl; cd ..
 python paper\make_figures.py      # số liệu cho báo cáo
 .\paper\capture_gtkwave.ps1       # ảnh chụp GTKWave
 python diagrams\export_drawio.py  # xuất lại sơ đồ sau khi sửa .drawio
-python slides\build_slides.py     # tạo lại slide
+python slides\build_slides_v2.py  # tạo lại slide (xoá VKU-SLIDE_v4.pptx trước)
 ```

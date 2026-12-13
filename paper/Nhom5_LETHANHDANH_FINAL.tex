@@ -9,8 +9,8 @@
 %                                  diagrams\export_drawio.py
 %     figures/gtkwave_T*.png       GTKWave screenshots of traffic_tb.vcd
 %                                  (capture_gtkwave.ps1, views in gtkwave/)
-%     photos/board_B1.jpg ... board_B9.jpg   board photographs (cropped;
-%                                            originals in photos/raw/)
+%     photos/board_states.png      four DE2 board states (from the project
+%                                  report, Fig. 5.1)
 %
 % Rebuild everything (from project23_traffic\):
 %     .\run_sim.ps1
@@ -21,9 +21,6 @@
 %     python diagrams\export_drawio.py     (only after editing a .drawio file)
 %     cd paper; pdflatex Nhom5_LETHANHDANH_FINAL.tex   (twice)
 %
-% Draft marks: items that still need the authors (board photographs and
-% observations, group number) are tagged [V1]..[V3] in red and listed on a
-% checklist page at the end. \draftmarksfalse removes the tags and the page.
 % =============================================================================
 \documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
@@ -42,10 +39,6 @@
 
 \graphicspath{{figures/}{../diagrams/}}
 
-\newif\ifdraftmarks
-\draftmarkstrue                          % \draftmarksfalse = version to hand in
-
-\newcommand{\verify}[1]{\ifdraftmarks\,\textcolor{red}{\textbf{[#1]}}\fi}
 \newcommand{\code}[1]{\texttt{\upshape #1}}
 \newcommand{\st}[1]{\textsf{#1}}         % state name
 
@@ -69,31 +62,13 @@
   captionpos=b,
 }
 
-% ---- Board photograph ----------------------------------------------------------
-\newcommand{\boardphoto}[2]{%
-  \IfFileExists{photos/board_B#1.jpg}{%
-    \includegraphics[width=\linewidth]{photos/board_B#1.jpg}%
-  }{\IfFileExists{photos/board_B#1.png}{%
-    \includegraphics[width=\linewidth]{photos/board_B#1.png}%
-  }{%
-    \typeout{*** MISSING PHOTO B#1: photos/board_B#1.jpg (or .png)}%
-    \begingroup\setlength{\fboxsep}{0pt}%
-    \textcolor{red}{\fbox{\parbox[c][0.62\linewidth][c]{\dimexpr\linewidth-2\fboxrule\relax}{%
-      \centering\scriptsize\color{black}%
-      \textcolor{red}{\textbf{MISSING PHOTO B#1}}\\[3pt]
-      #2\\[3pt]
-      \code{photos/board\_B#1.jpg}}}}%
-    \endgroup
-  }}%
-}
-
 \begin{document}
 
 \title{Design and Verification of a Traffic Light Controller FSM with Emergency
        Override on a Cyclone~II FPGA}
 
 \author{\IEEEauthorblockN{Le Thanh Danh and Phan Duy Luan}
-\IEEEauthorblockA{Group 5\verify{V1}, CE2031 Digital IC Design, Project 23\\
+\IEEEauthorblockA{Group 5, CE2031 Digital IC Design, Project 23\\
 Vietnam--Korea University of Information and Communication Technology (VKU)\\
 The University of Danang, Da Nang, Vietnam}}
 
@@ -206,25 +181,25 @@ Signal & W & Dir & Meaning \\
 \end{table}
 
 \subsection{Targets}
-Table~\ref{tab:targets} recalls the targets of the project proposal and the values
+Table~\ref{tab:targets} lists the targets set for the project and the values
 achieved; each one is justified in the following sections.
 
 \begin{table}[t]
 \centering
-\caption{Targets of the proposal and results\verify{V3}}
+\caption{Project targets and results}
 \label{tab:targets}
 \footnotesize
-\begin{tabular}{@{}l l l@{}}
+\begin{tabular}{@{}p{1.8cm} p{2.6cm} p{3.0cm}@{}}
 \toprule
 Item & Target & Achieved \\
 \midrule
 Clock frequency & $\ge 100$~MHz & \FmaxSlow~MHz (slow model) \\
 Logic & $\le 300$ LE & \LEtotal{} LE \\
 Memory & 0 M4K bits & \MemBits{} bits \\
-Two greens at once & never & 0 in \HitSafe{} samples \\
-Emergency flag & $\le 3$ clock cycles & 1 cycle \\
-Emergency to all red & yellow first & $T_Y\cdot\mathit{DIV}+1$ cycles \\
-Normal cycle & 28~s & 28 ticks (T1) \\
+Safety violations & 0 & 0 in \HitSafe{} samples \\
+Emergency flag & \code{emergency\_active} $\le 3$ cycles after \code{emg\_sync} & met (\code{a\_emg}: \HitEmg{} triggers, 0 violations) \\
+Emergency to all red & yellow first & $T_Y\cdot\mathit{DIV}+1$ cycles from \code{emg\_sync} \\
+Normal cycle & 28~s & 28 ticks (test T1) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -275,7 +250,7 @@ The emergency override follows four rules.
 \centering
 \includegraphics[width=0.78\textwidth]{paper_fsm.pdf}
 \caption{State diagram. Thick: normal cycle; \emph{ext}: green extension by one
-tick; dashed red: emergency arcs. The states in the dashed box go to
+tick; dashed: emergency arcs. The states in the dashed box go to
 \st{EMERGENCY} as labelled; \st{RECOVER} goes to \st{PED\_WALK} if a request is
 pending, else to the green of the road that was stopped. Priority in every state:
 emg, then extension, then pedestrian, then end of phase.}
@@ -318,21 +293,26 @@ cycles, i.e.\ between 2 and 3~s on the board. Mutant M6 in
 Section~\ref{sec:verif} removes the restart and is caught by the yellow-length
 property.
 
-The worst delay from the (debounced) emergency request to all red is then
+The worst delay from the debounced emergency request (\code{emg\_sync}) to all red
+is then
 \begin{equation}
 L = T_Y\cdot\mathit{DIV} + 1 \text{ cycles},
 \label{eq:lat}
 \end{equation}
 reached when the request arrives during a green: one cycle to enter the yellow,
-then the full yellow. On the board the input path adds two synchronizer cycles and
-at most three debounce samples (15~ms), about 3.015~s in total.
+then the full yellow. With $T_Y = 3$ and $\mathit{DIV}=5\cdot10^{7}$ this is
+$\approx 3$~s on the board. Measured from the \code{SW[0]} pin, the two
+synchronizer cycles and at most three debounce samples (15~ms) are added, which
+gives about 3.015~s at most.
 
 % =============================================================================
 \section{RTL Implementation}\label{sec:rtl}
 
 The RTL consists of seven SystemVerilog modules: \code{strobe\_gen},
 \code{sync\_debounce}, \code{clk\_divider}, \code{state\_timer},
-\code{traffic\_fsm}, \code{bin2bcd8} and \code{traffic\_top}. The same files are
+\code{traffic\_fsm}, \code{bin2bcd8} and \code{traffic\_top}. All are clocked
+with an active-low reset except \code{bin2bcd8}, which is purely combinational
+and has neither \code{clk} nor \code{rst\_n}. The same files are
 simulated with Icarus Verilog~0.9.7~\cite{icarus}, ModelSim-Altera~\MsimVersion{}
 and synthesized with Quartus~II, which fixes the coding rules:
 \begin{itemize}
@@ -445,8 +425,8 @@ For the three seeds it agrees on all \GoldenCycles{} cycles, with no mismatch.
 
 \subsection{Properties}
 Eight properties are written as SystemVerilog concurrent assertions~\cite{sv17} in
-\code{traffic\_sva.sv}, bound to \code{traffic\_top}; the first three come from the
-proposal:
+\code{traffic\_sva.sv}, bound to \code{traffic\_top}; the first three are the
+safety targets of the project:
 \begin{itemize}
 \item \code{a\_safe}: never green on both roads;
 \item \code{a\_emg}: \code{\$rose(emg\_sync) |-> \#\#[1:3] emergency\_active};
@@ -463,8 +443,7 @@ concurrent assertions (warning \code{vsim-8311}: ``supported only in Questasim''
 and Icarus does not parse them. The results therefore come from
 \code{traffic\_checker.sv}, which implements the same properties with cycle
 counters and immediate assertions and runs on both simulators. Table~\ref{tab:props}
-shows how often each property was triggered (its antecedent was true): none of
-them passes vacuously.
+shows how often each property was triggered: none of them passes vacuously.
 
 \begin{table}[t]
 \centering
@@ -498,10 +477,11 @@ is why T18 targets it.
 
 \subsection{Mutation}
 To check that the environment detects errors, six mutants of the RTL are
-simulated with seed~1 (Table~\ref{tab:mut}). Every mutant is caught by the
-directed tests, by the checker and by the golden model; M1 and M5 violate the two
-safety properties of the proposal, and M6, the divider without restart, is caught
-by \code{a\_ylen} and by test T17.
+simulated with seed~1 (Table~\ref{tab:mut}). Every mutant is caught, and the
+golden model detects all six. M5 passes every directed test but violates
+\code{a\_safe} and \code{a\_yel}; M2, M3 and M4 violate no property and are
+caught by the directed tests and the golden model; M1 violates \code{a\_yel};
+M6, the divider without restart, violates \code{a\_ylen} and fails test T17.
 
 \begin{table}[t]
 \centering
@@ -564,8 +544,7 @@ extracted the state machine every time; the map report confirms the encoding and
 lists \BitsBin, \BitsGray{} and \BitsHot{} state bits. One-hot is the smallest and the fastest here: the
 decoding of the state into lights, timer value and \code{state\_dbg} becomes a
 few OR gates, which more than pays for the extra flip-flops. It is the
-encoding of the final version (Quartus also chooses one-hot when the setting is
-\code{AUTO}). None of the builds has a latch or a critical warning.
+encoding of the final version. None of the builds has a latch or a critical warning.
 
 \begin{table}[t]
 \centering
@@ -611,6 +590,7 @@ Module & LE & Registers \\
 \code{state\_timer} & \LETimer & \FFTimer \\
 \code{bin2bcd8} & \LEBcd & \FFBcd \\
 \code{sync\_debounce} (each of 5) & \LEDb & \FFDb \\
+\code{traffic\_top} (\code{ped\_q}) & 0 & 1 \\
 \code{de2\_top} (displays, reset, heartbeat) & \LEtopOwn & \FFtopOwn \\
 \midrule
 Total & \LEtotal & \NumRegisters \\
@@ -620,6 +600,16 @@ Total & \LEtotal & \NumRegisters \\
 
 % =============================================================================
 \section{FPGA Implementation}\label{sec:fpga}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.8\textwidth]{photos/board_states.png}
+\caption{The controller on the DE2 board ($\code{SW[1]}=\code{SW[2]}=1$,
+$\code{SW[17]}=0$). (a)~\st{NS\_G}, \code{HEX} = ``0 Gr09''. (b)~\st{EW\_G}, ``3 rG08''.
+(c)~\st{RED2}, ``5 rr01''. (d)~\st{EMERGENCY} with $\code{SW[0]}=1$, ``7 rr00'' and
+\code{LEDR[15]} on.}
+\label{fig:board}
+\end{figure*}
 
 \subsection{Board wrapper}
 \code{de2\_top} instantiates \code{traffic\_top} with $\code{TICK\_DIV} =
@@ -660,55 +650,49 @@ State number & \code{HEX4} & \\
 \end{table}
 
 \subsection{On-board test}
-The \code{.sof} file is loaded through the on-board USB-Blaster (JTAG, RUN/PROG
-switch on RUN). Table~\ref{tab:board} lists the nine scenarios of the
-demonstration and Fig.~\ref{fig:board} the photographs.\verify{V2}
+The \code{.sof} file (841{,}443 bytes) is loaded through the on-board USB-Blaster
+(JTAG, RUN/PROG switch on RUN) with $\code{SW[1]}=\code{SW[2]}=1$ and
+$\code{SW[17]}=0$ (1 tick = 1~s). Fig.~\ref{fig:board} shows four states
+photographed on the board. In \st{NS\_G} (a) the displays \code{HEX4}--\code{HEX0}
+read ``0~Gr09'' and in \st{EW\_G} (b) ``3~rG08''; in \st{RED2} (c) they read
+``5~rr01'' with both red LEDs on. The report also records ``2~rr01'' in \st{RED1}
+(not photographed). With \code{SW[0]}=1 (d) the controller is in \st{EMERGENCY}:
+the displays read ``7~rr00'' and \code{LEDR[15]} is on. The heartbeat
+\code{LEDG[8]} toggles every second. These observations match the expected
+display of Table~\ref{tab:board}, but the board test is not complete: only the
+rows marked ``partly observed'' have a recorded observation, and the other
+scenarios are a plan of tests that has not yet been recorded. The timing of the
+phases on the board (10-3-1~s, the 3~s yellow before an emergency) was not
+measured.
 
 \begin{table}[t]
 \centering
-\caption{Scenarios on the board (SW[17] = 0, 1 tick = 1~s)}
+\caption{Board test plan (SW[17] = 0, 1 tick = 1~s) and recorded status}
 \label{tab:board}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}l p{2.35cm} p{4.6cm}@{}}
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{2.0cm}@{}}
 \toprule
-\# & Action & Expected \\
+\# & Action & Expected & Status \\
 \midrule
-B1 & reset, \code{SW[1]}=\code{SW[2]}=1 & HEX4 0-1-2-3-4-5-0; HEX3--2 \code{Gr yr rr rG ry rr}; 10-3-1 s; never two greens \\
-B2 & \code{KEY[1]} in \st{NS\_G} & LEDR16 on; after \st{RED1}: HEX4=6, LEDR17 on 5 s, then EW green \\
-B3 & \code{KEY[1]} held & one walk phase only \\
-B4 & \code{SW[0]}=1 in \st{NS\_G} & LEDR15 on at once; NS yellow 3 s; HEX4=7, all red, HEX1--0=00 \\
-B5 & hold \code{SW[0]}, then release & all red without timeout; HEX4=8 for 2 s, then EW green \\
-B6 & \code{SW[0]}=1 in \st{PED\_WALK} & walk lamp off at once, \st{EMG} \\
-B7 & \code{SW[2]}=0, \code{SW[1]}=1 & NS green up to 15 s (01 held 5 s); \code{SW[2]}=1 ends it \\
-B8 & \code{KEY[0]} in a phase & \st{NS\_G}, HEX1--0 = 10 at once \\
-B9 & \code{SW[0]} toggled fast, left at 1 & every cut green goes through 3 s of yellow; never two greens; ends in \st{EMG} \\
+B1 & reset, \code{SW[1]}=\code{SW[2]}=1 & HEX4 0-1-2-3-4-5-0; HEX3--2 \code{Gr yr rr rG ry rr}; 10-3-1 s; never two greens & partly observed (states 0, 2, 3, 5; Fig.~\ref{fig:board}) \\
+B2 & \code{KEY[1]} in \st{NS\_G} & LEDR16 on; after \st{RED1}: HEX4=6, LEDR17 on 5 s, then EW green & not yet recorded \\
+B3 & \code{KEY[1]} held & one walk phase only & not yet recorded \\
+B4 & \code{SW[0]}=1 in \st{NS\_G} & LEDR15 on at once; NS yellow 3 s; HEX4=7, all red, HEX1--0=00 & partly observed (HEX 7 rr00, LEDR15; Fig.~\ref{fig:board}d) \\
+B5 & hold \code{SW[0]}, then release & all red without timeout; HEX4=8 for 2 s, then EW green & not yet recorded \\
+B6 & \code{SW[0]}=1 in \st{PED\_WALK} & walk lamp off at once, \st{EMG} & not yet recorded \\
+B7 & \code{SW[2]}=0, \code{SW[1]}=1 & NS green up to 15 s (01 held 5 s); \code{SW[2]}=1 ends it & not yet recorded \\
+B8 & \code{KEY[0]} in a phase & \st{NS\_G}, HEX1--0 = 10 at once & not yet recorded \\
+B9 & \code{SW[0]} toggled fast, left at 1 & every cut green goes through 3 s of yellow; never two greens; ends in \st{EMG} & not yet recorded \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{figure*}[t]
-\centering
-\begin{minipage}[t]{0.32\textwidth}\centering\boardphoto{1}{B1: normal cycle}\\[3pt]\scriptsize B1: normal cycle\end{minipage}\hfill
-\begin{minipage}[t]{0.32\textwidth}\centering\boardphoto{2}{B2: pedestrian walk}\\[3pt]\scriptsize B2: walk phase\end{minipage}\hfill
-\begin{minipage}[t]{0.32\textwidth}\centering\boardphoto{3}{B3: button held}\\[3pt]\scriptsize B3: button held\end{minipage}\\[4pt]
-\begin{minipage}[t]{0.32\textwidth}\centering\boardphoto{4}{B4: emergency, yellow}\\[3pt]\scriptsize B4: emergency in a green\end{minipage}\hfill
-\begin{minipage}[t]{0.32\textwidth}\centering\boardphoto{5}{B5: RECOVER}\\[3pt]\scriptsize B5: release, \st{RECOVER}\end{minipage}\hfill
-\begin{minipage}[t]{0.32\textwidth}\centering\boardphoto{6}{B6: emergency in walk}\\[3pt]\scriptsize B6: emergency in \st{PED\_WALK}\end{minipage}\\[4pt]
-\begin{minipage}[t]{0.32\textwidth}\centering\boardphoto{7}{B7: green extension}\\[3pt]\scriptsize B7: green extension\end{minipage}\hfill
-\begin{minipage}[t]{0.32\textwidth}\centering\boardphoto{8}{B8: reset}\\[3pt]\scriptsize B8: reset in a phase\end{minipage}\hfill
-\begin{minipage}[t]{0.32\textwidth}\centering\boardphoto{9}{B9: switch toggled}\\[3pt]\scriptsize B9: switch toggled fast\end{minipage}
-\caption{The controller on the DE2 board.\verify{V2}}
-\label{fig:board}
-\end{figure*}
 
 % =============================================================================
 \section{Discussion}\label{sec:disc}
 
 All the targets of Table~\ref{tab:targets} are met with margin: \LEtotal{} of 300
-logic elements, \FmaxSlow{} of 100~MHz. The speed target is far above what a
-1~Hz controller needs; its value is that it bounds the logic depth between two
-registers. Two decisions of the specification proved important. Registering the
+logic elements, \FmaxSlow{} of 100~MHz. Two decisions of the specification proved important. Registering the
 lights from the next state removes any glitch on the outputs at no cost. Restarting
 the time base at each phase is what makes the yellow forced by an emergency as
 long as a normal one, and the yellow-length property and the mutant M6 show that
@@ -724,8 +708,9 @@ The controller has the limits of its specification. The override always gives
 all red: a single sensor does not tell from which road the emergency vehicle
 comes, so the controller cannot give it a green. There is no minimum green before
 an emergency ends it. The green extension uses a presence switch per road, not
-gap timing. Natural extensions are a direction input on the emergency sensor and a
-serial interface (UART) to read the state and change the durations at run time.
+gap timing. These limits give the next steps: a minimum green before an emergency
+ends it, a direction input on the emergency sensor so that the road of the
+emergency vehicle gets the green, and gap timing instead of presence detection.
 
 % =============================================================================
 \section{Conclusion}
@@ -765,23 +750,5 @@ Manual}, v1.4, 2006.
 \bibitem{icarus} S.~Williams, \emph{Icarus Verilog}, \url{https://steveicarus.github.io/iverilog/}.
 \bibitem{gtkwave} T.~Bybell, \emph{GTKWave Electronic Waveform Viewer}, version 3.3, \url{https://gtkwave.sourceforge.net/}.
 \end{thebibliography}
-
-% =============================================================================
-\ifdraftmarks
-\clearpage
-\onecolumn
-\section*{\textcolor{red}{Draft checklist (remove with \code{\textbackslash draftmarksfalse})}}
-\begin{description}
-\item[{[V1]}] Group number: the lab reports say \emph{Group 5}, the project plan
-  header says \emph{Team 04}. Use the number of the project team.
-\item[{[V2]}] Board: program \code{quartus/output\_files/de2\_traffic.sof}, run
-  B1--B9 of Table~\ref{tab:board}, put the cropped photographs in
-  \code{photos/board\_B1.jpg} \dots\ \code{board\_B9.jpg} (originals in
-  \code{photos/raw/}), and write what was really observed if it differs from the
-  expected column.
-\item[{[V3]}] Compare Table~\ref{tab:targets} with Table~1 of the proposal
-  (\code{CE2031\_Milestone1\_Proposal.pdf}) and the schedule with its Table~4.
-\end{description}
-\fi
 
 \end{document}
