@@ -32,7 +32,6 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{multirow}
-\usepackage{listings}
 \usepackage{url}
 \usepackage{textcomp}
 \usepackage[hidelinks]{hyperref}
@@ -43,24 +42,6 @@
 \newcommand{\st}[1]{\textsf{#1}}         % state name
 
 \input{results.tex}
-
-% ---- SystemVerilog listings ---------------------------------------------------
-\lstdefinelanguage{SystemVerilog}[]{Verilog}{
-  morekeywords={logic,always_comb,always_ff,unique,priority,int,bit,localparam,
-                timeunit,timeprecision,automatic,assert,property,endtask,endfunction},
-}
-\lstset{
-  language=SystemVerilog,
-  basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\bfseries,
-  commentstyle=\itshape,
-  numbers=left, numberstyle=\tiny, numbersep=4pt,
-  xleftmargin=1.4em, frame=lines, framesep=2pt,
-  columns=fixed, basewidth=0.48em,
-  keepspaces=true, showstringspaces=false,
-  upquote=true,
-  captionpos=b,
-}
 
 \begin{document}
 
@@ -330,15 +311,12 @@ and synthesized with Quartus~II, which fixes the coding rules:
       \code{always @*} made from an \code{always\_comb} would never execute.
 \end{itemize}
 
-The next-state logic (Listing~\ref{lst:fsm}) is one \code{always\_comb} block with
+The next-state logic is one \code{always\_comb} block with
 a \code{unique case}; the timer load is \code{load = (next\_state != state)} and
 the lights are registered from \code{next\_state}, so they change on the same
 clock edge as the state register and cannot glitch. \code{state\_dbg} is a decode
 of the state, never the state register itself, so that the synthesis tool remains
 free to re-encode it.
-
-\lstinputlisting[float=t, firstline=88, lastline=123, caption={Next-state logic
-of \code{traffic\_fsm.sv}}, label=lst:fsm]{../rtl/traffic_fsm.sv}
 
 \code{clk\_divider} decodes the tick one cycle early ($\mathit{cnt} =
 \mathit{DIV}-2$) and registers it. The waveform is identical to the

@@ -1,29 +1,7 @@
-// =============================================================================
-// Module      : traffic_top
-// Project     : CE2031 Digital IC Design - Project 23: Traffic Light Controller
-//               FSM with Emergency Override
-// Description : The controller (Fig. 1 of the proposal), board independent:
-//
-//   ped_btn, emg_sensor, car_ns, car_ew, fast
-//      -> sync_debounce x5 (sampled by strobe_gen) -> ped_clean / emg_sync /
-//         car_ns_c / car_ew_c / fast_sync
-//   clk_divider (fast_sync, restart = load) -> tick
-//   traffic_fsm (tick, last, emg_sync, ped_pulse, cars) -> load, load_val, hold,
-//                                                         lights, flags
-//   state_timer (tick, load, load_val, hold) -> cnt, last
-//   bin2bcd8 (cnt) -> time_left
-//
-// Parameters  : TICK_DIV / FAST_DIV / DB_DIV are the board values (50 MHz clock);
-//               the testbench overrides them with small values. Durations are
-//               in ticks.
-// Notes       : Every net between instances is a wire (PLAN 2: the legacy
-//               down-converter turns logic into reg, and a reg cannot be driven
-//               by an instance output).
-// =============================================================================
 module traffic_top #(
-  parameter int         TICK_DIV = 50_000_000, // clock cycles per tick (1 Hz)
-  parameter int         FAST_DIV = 5_000_000,  // with fast = 1 (10 Hz)
-  parameter int         DB_DIV   = 250_000,    // cycles between debounce samples
+  parameter int         TICK_DIV = 50_000_000,
+  parameter int         FAST_DIV = 5_000_000,
+  parameter int         DB_DIV   = 250_000,
   parameter logic [7:0] T_G      = 8'd10,
   parameter logic [7:0] T_G_MAX  = 8'd15,
   parameter logic [7:0] T_Y      = 8'd3,
@@ -31,33 +9,32 @@ module traffic_top #(
   parameter logic [7:0] T_WALK   = 8'd5,
   parameter logic [7:0] T_RC     = 8'd2
 ) (
-  input  logic       clk,                   // 50 MHz on the board
-  input  logic       rst_n,                 // reset, active low
-  input  logic       fast,                  // 1: ticks FAST_DIV apart
-  input  logic       ped_btn,               // pedestrian button, 1 = pressed
-  input  logic       emg_sensor,            // emergency vehicle sensor
-  input  logic       car_ns,                // a car waits on NS
-  input  logic       car_ew,                // a car waits on EW
-  output wire  [2:0] light_ns,              // {R,Y,G}, one-hot
-  output wire  [2:0] light_ew,              // {R,Y,G}, one-hot
-  output wire        ped_lamp,              // walk lamp
-  output wire  [7:0] time_left,             // ticks left in the phase, BCD
-  output wire        emergency_active,      // emergency request seen
-  output wire  [3:0] state_dbg,             // state number 0..8 (debug)
-  output wire        ped_req_dbg,           // pedestrian request pending (debug)
-  output wire        tick_dbg               // time base (debug)
+  input  logic       clk,
+  input  logic       rst_n,
+  input  logic       fast,
+  input  logic       ped_btn,
+  input  logic       emg_sensor,
+  input  logic       car_ns,
+  input  logic       car_ew,
+  output wire  [2:0] light_ns,
+  output wire  [2:0] light_ew,
+  output wire        ped_lamp,
+  output wire  [7:0] time_left,
+  output wire        emergency_active,
+  output wire  [3:0] state_dbg,
+  output wire        ped_req_dbg,
+  output wire        tick_dbg
 );
 
   timeunit 1ns;
   timeprecision 100ps;
 
-  wire       sample;                        // debounce strobe
+  wire       sample;
   wire       emg_sync, ped_clean, car_ns_c, car_ew_c, fast_sync;
   wire       tick, load, hold, last;
   wire [7:0] load_val, cnt;
-  logic      ped_q;                         // ped_clean one cycle ago
+  logic      ped_q;
 
-  // ---- Input conditioning ----------------------------------------------------
   strobe_gen #(.DIV(DB_DIV)) u_strobe (
     .clk    (clk),
     .rst_n  (rst_n),
@@ -77,7 +54,6 @@ module traffic_top #(
       ped_q <= ped_clean;
   end
 
-  // ---- Time base -----------------------------------------------------------------
   clk_divider #(.TICK_DIV(TICK_DIV), .FAST_DIV(FAST_DIV)) u_div (
     .clk     (clk),
     .rst_n   (rst_n),
@@ -86,7 +62,6 @@ module traffic_top #(
     .tick    (tick)
   );
 
-  // ---- Control -------------------------------------------------------------------
   traffic_fsm #(
     .T_G(T_G), .T_G_MAX(T_G_MAX), .T_Y(T_Y), .T_R(T_R), .T_WALK(T_WALK), .T_RC(T_RC)
   ) u_fsm (
@@ -120,7 +95,6 @@ module traffic_top #(
     .last     (last)
   );
 
-  // ---- Display -------------------------------------------------------------------
   bin2bcd8 u_bcd (
     .bin (cnt),
     .bcd (time_left)

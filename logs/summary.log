@@ -1,4 +1,4 @@
-CE2031 Project 23 - simulation summary  (2026-11-16 02:36)
+CE2031 Project 23 - simulation summary  (2026-12-13 12:47)
 iverilog -g2012: False ; sources down-converted: True
 seed 1     TRAFFIC TB PASSED : seed 1, 34254 cycles, 305 directed checks, 0 errors, 0 checker violations
             COVERAGE : states 9/9, arcs 24/24
