@@ -1,3 +1,4 @@
+
 module traffic_top #(
   parameter int         TICK_DIV = 50_000_000,
   parameter int         FAST_DIV = 5_000_000,

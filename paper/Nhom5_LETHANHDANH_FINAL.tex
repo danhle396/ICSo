@@ -233,7 +233,8 @@ The emergency override follows four rules.
 \caption{State diagram. Thick: normal cycle; \emph{ext}: green extension by one
 tick; dashed: emergency arcs. The states in the dashed box go to
 \st{EMERGENCY} as labelled; \st{RECOVER} goes to \st{PED\_WALK} if a request is
-pending, else to the green of the road that was stopped. Priority in every state:
+pending, else to the green of the other road (not the one that was stopped).
+Priority in every state:
 emg, then extension, then pedestrian, then end of phase.}
 \label{fig:fsm}
 \end{figure*}
@@ -637,11 +638,34 @@ read ``0~Gr09'' and in \st{EW\_G} (b) ``3~rG08''; in \st{RED2} (c) they read
 (not photographed). With \code{SW[0]}=1 (d) the controller is in \st{EMERGENCY}:
 the displays read ``7~rr00'' and \code{LEDR[15]} is on. The heartbeat
 \code{LEDG[8]} toggles every second. These observations match the expected
-display of Table~\ref{tab:board}, but the board test is not complete: only the
-rows marked ``partly observed'' have a recorded observation, and the other
-scenarios are a plan of tests that has not yet been recorded. The timing of the
-phases on the board (10-3-1~s, the 3~s yellow before an emergency) was not
-measured.
+display of Table~\ref{tab:board}. A demonstration run was also recorded on video,
+with all switches at 0 at the start (Table~\ref{tab:demo}). The phase lengths read
+from the video, at its 1~s resolution, are the expected ones: 10 or 15~s green,
+3~s yellow, 1~s all red, 5~s walk and 2~s recover. The board test is still not
+complete: Table~\ref{tab:board} marks the scenarios that are only partly observed
+or not yet recorded.
+
+\begin{table}[t]
+\centering
+\caption{Demonstration run recorded on the DE2 board}
+\label{tab:demo}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l l >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+\# & Time & Action & Observed \\
+\midrule
+1 & 0:00 & \code{SW[1]}=\code{SW[2]}=0 & one full cycle, both greens extended to 15 s \\
+2 & 0:40 & \code{KEY[1]} in \st{NS\_G} & NS green 10 s, walk 5 s, then EW green \\
+3 & 1:22 & \code{SW[0]}=1 in \st{NS\_G} & NS yellow 3 s, all red (state 7) for about 46 s \\
+4 & 2:12 & \code{SW[0]}=0 & \st{RECOVER} 2 s, then EW green \\
+5 & 2:13 & \code{SW[1]}=1 & EW green only 10 s (a car waits on NS) \\
+6 & 2:26 & \code{SW[2]}=1 & NS green also only 10 s \\
+7 & 2:42, 2:48 & \code{KEY[0]} twice & back to \st{NS\_G}, counting from 10 \\
+8 & 3:04 & \code{SW[0]}=1 in \st{EW\_G}, then toggled fast & yellow, all red; only states 7 and 8, no green \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[t]
 \centering
@@ -653,15 +677,15 @@ measured.
 \toprule
 \# & Action & Expected & Status \\
 \midrule
-B1 & reset, \code{SW[1]}=\code{SW[2]}=1 & HEX4 0-1-2-3-4-5-0; HEX3--2 \code{Gr yr rr rG ry rr}; 10-3-1 s; never two greens & partly observed (states 0, 2, 3, 5; Fig.~\ref{fig:board}) \\
-B2 & \code{KEY[1]} in \st{NS\_G} & LEDR16 on; after \st{RED1}: HEX4=6, LEDR17 on 5 s, then EW green & not yet recorded \\
+B1 & reset, \code{SW[1]}=\code{SW[2]}=1 & HEX4 0-1-2-3-4-5-0; HEX3--2 \code{Gr yr rr rG ry rr}; 10-3-1 s; never two greens & partly observed (Fig.~\ref{fig:board}; video) \\
+B2 & \code{KEY[1]} in \st{NS\_G} & LEDR16 on; after \st{RED1}: HEX4=6, LEDR17 on 5 s, then EW green & observed (video) \\
 B3 & \code{KEY[1]} held & one walk phase only & not yet recorded \\
-B4 & \code{SW[0]}=1 in \st{NS\_G} & LEDR15 on at once; NS yellow 3 s; HEX4=7, all red, HEX1--0=00 & partly observed (HEX 7 rr00, LEDR15; Fig.~\ref{fig:board}d) \\
-B5 & hold \code{SW[0]}, then release & all red without timeout; HEX4=8 for 2 s, then EW green & not yet recorded \\
+B4 & \code{SW[0]}=1 in \st{NS\_G} & LEDR15 on at once; NS yellow 3 s; HEX4=7, all red, HEX1--0=00 & observed (Fig.~\ref{fig:board}d; video) \\
+B5 & hold \code{SW[0]}, then release & all red without timeout; HEX4=8 for 2 s, then EW green & observed (video) \\
 B6 & \code{SW[0]}=1 in \st{PED\_WALK} & walk lamp off at once, \st{EMG} & not yet recorded \\
-B7 & \code{SW[2]}=0, \code{SW[1]}=1 & NS green up to 15 s (01 held 5 s); \code{SW[2]}=1 ends it & not yet recorded \\
-B8 & \code{KEY[0]} in a phase & \st{NS\_G}, HEX1--0 = 10 at once & not yet recorded \\
-B9 & \code{SW[0]} toggled fast, left at 1 & every cut green goes through 3 s of yellow; never two greens; ends in \st{EMG} & not yet recorded \\
+B7 & \code{SW[2]}=0, \code{SW[1]}=1 & NS green up to 15 s (01 held 5 s); \code{SW[2]}=1 ends it & partly observed (15 s; video) \\
+B8 & \code{KEY[0]} in a phase & \st{NS\_G}, HEX1--0 = 10 at once & observed (video) \\
+B9 & \code{SW[0]} toggled fast, left at 1 & every cut green goes through 3 s of yellow; never two greens; ends in \st{EMG} & partly observed (video) \\
 \bottomrule
 \end{tabular}
 \end{table}

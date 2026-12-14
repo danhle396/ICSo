@@ -8,7 +8,7 @@ chạy trên FPGA Cyclone II (kit Altera DE2).
 - FSM Moore 9 trạng thái: xanh 10 s (kéo dài tới 15 s khi hướng kia không có xe), vàng 3 s,
   đỏ chung 1 s, pha đi bộ 5 s.
 - Khẩn cấp: đang xanh thì qua vàng đủ 3 s rồi chuyển toàn đỏ, giữ đến khi hết khẩn cấp,
-  sau đó RECOVER 2 s và nhường lượt cho hướng vừa bị cắt.
+  sau đó RECOVER 2 s và cấp xanh cho hướng còn lại (hướng vừa bị cắt nhường lượt).
 - Yêu cầu đi bộ được chốt lại và không bị mất khi có khẩn cấp.
 
 Thành viên: Lê Thành Danh (23CE010) · Phan Duy Luân (23CE041)
@@ -26,7 +26,7 @@ Thành viên: Lê Thành Danh (23CE010) · Phan Duy Luân (23CE041)
 | Tổng hợp (Quartus II 13.0sp1, one-hot) | 230 LE, 101 thanh ghi, Fmax 130.98 MHz |
 
 Chi tiết: [báo cáo (PDF)](paper/Nhom5_LETHANHDANH_FINAL.pdf) ·
-[slide](VKU-SLIDE_v4.pptx) ·
+[slide](VKU-SLIDE_v9_EN.pptx) ·
 [kế hoạch](PLAN.md) · [kịch bản test trên board](board_test_cases.md)
 
 ### Mã nguồn

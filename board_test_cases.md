@@ -7,24 +7,41 @@
 
 | Case | Tên | Nhóm | Chụp ảnh | Đối chiếu mô phỏng | Trạng thái |
 |---|---|---|---|---|---|
-| B0 | Nạp board, nhịp tim | Khởi động | Không | — | Chưa test |
-| B1 | Chu kỳ thường 28 s | Chu kỳ | Có | T1 | Chưa test |
-| B2 | Người đi bộ bấm nút | Đi bộ | Có | T2 | Chưa test |
+| B0 | Nạp board, nhịp tim | Khởi động | Không | — | Đạt (video) |
+| B1 | Chu kỳ thường 28 s | Chu kỳ | Có | T1 | Một phần (video) |
+| B2 | Người đi bộ bấm nút | Đi bộ | Có | T2 | Đạt (video) |
 | B3 | Giữ nút / bấm nhiều lần | Đi bộ | Có | T3 | Chưa test |
-| B4 | Khẩn cấp khi đang xanh | Khẩn cấp | Có | T5, T17 | Chưa test |
-| B5 | Giữ khẩn cấp rồi thả | Khẩn cấp | Có | T5, T16 | Chưa test |
+| B4 | Khẩn cấp khi đang xanh | Khẩn cấp | Có | T5, T17 | Đạt (video) |
+| B5 | Giữ khẩn cấp rồi thả | Khẩn cấp | Có | T5, T16 | Đạt (video) |
 | B6 | Khẩn cấp lúc đi bộ | Khẩn cấp | Có | T7 | Chưa test |
-| B7 | Kéo dài pha xanh | Cảm biến xe | Có | T13, T14 | Chưa test |
-| B8 | Reset giữa pha | Reset | Có | T10 | Chưa test |
-| B9 | Gạt công tắc khẩn cấp liên tục | Độ bền | Có | T11, T12 | Chưa test |
+| B7 | Kéo dài pha xanh | Cảm biến xe | Có | T13, T14 | Một phần (video) |
+| B8 | Reset giữa pha | Reset | Có | T10 | Một phần (video) |
+| B9 | Gạt công tắc khẩn cấp liên tục | Độ bền | Có | T11, T12 | Một phần (video) |
 | B10 | Khẩn cấp khi đang vàng | Khẩn cấp | Không | T6 | Chưa test |
 | B11 | Khẩn cấp và nút cùng lúc | Khẩn cấp | Không | T8 | Chưa test |
-| B12 | Khẩn cấp lần hai trong RECOVER | Khẩn cấp | Không | T9 | Chưa test |
-| B13 | Khẩn cấp khi EW xanh | Khẩn cấp | Không | T18 | Chưa test |
+| B12 | Khẩn cấp lần hai trong RECOVER | Khẩn cấp | Không | T9 | Đạt (video) |
+| B13 | Khẩn cấp khi EW xanh | Khẩn cấp | Không | T18 | Một phần (video) |
 | B14 | Bấm nút trong pha đi bộ | Đi bộ | Không | T4 | Chưa test |
-| B15 | Đi bộ chặn kéo dài xanh | Cảm biến xe | Không | — | Chưa test |
+| B15 | Đi bộ chặn kéo dài xanh | Cảm biến xe | Không | — | Đạt (video) |
 | B16 | Chế độ nhanh ×10 | Tốc độ | Không | T15 | Chưa test |
 | B17 | Khẩn cấp rất lâu | Khẩn cấp | Không | T16 | Chưa test |
+
+## Kịch bản quay trong `demo.mp4`
+
+Đây là trình tự đã quay trên board (video 3:21). Ban đầu mọi SW = 0, board đang chạy sẵn (video mở đầu khi NS xanh còn 09 s).
+
+| # | Mốc video | Thao tác | Quan sát được | Case liên quan |
+|---|---|---|---|---|
+| 1 | 0:00–0:36 | Không xe, SW[1] = SW[2] = 0 | Chạy 1 vòng, cả hai pha xanh kéo dài lên 15 s | B7 |
+| 2 | 0:40 | Bấm KEY[1] khi NS xanh | NS xanh không kéo dài (10 s), đi bộ 5 s, rồi EW xanh (kéo dài 15 s vì SW[1] = 0) | B2, B15 |
+| 3 | 1:22 | SW[0] = 1 khi NS xanh | NS vàng 3 s, rồi đỏ cả hai hướng (trạng thái 7) khoảng 46 s | B4 |
+| 4 | 2:12 | SW[0] = 0 | Phục hồi 2 s (trạng thái 8), rồi EW xanh | B5 |
+| 5 | 2:13 | SW[1] = 1 | EW xanh chỉ 10 s vì hướng NS đang có xe chờ | B7 |
+| 6 | 2:26 | SW[2] = 1 | NS xanh sau đó cũng chỉ 10 s | B1 |
+| 7 | 2:42, 2:48 | Bấm KEY[0] hai lần | Mỗi lần đều về NS xanh, đếm lại từ 10 | B8 |
+| 8 | 3:04 đến hết | SW[0] = 1 khi EW xanh, sau đó gạt nhanh, để ở 1 | EW vàng rồi đỏ cả hai. Khi gạt nhanh chỉ nhảy giữa trạng thái 7 và 8, không hướng nào lên xanh (mỗi lần tắt ngắn hơn 2 s) | B9, B12, B13 |
+
+---
 
 ## Chuẩn bị
 
@@ -74,8 +91,8 @@
 - [ ] LEDG8 sáng 1 s, tắt 1 s, đều đặn
 - [ ] Sau reset: HEX4 = 0, HEX3–HEX2 = `Gr`, HEX1–HEX0 = 10
 
-**Quan sát thực tế:**
-**Kết quả:** Đạt / Không đạt
+**Quan sát thực tế:** LEDG8 đổi mỗi giây; bấm KEY[0] về `0 Gr10`.
+**Kết quả:** Đạt (video)
 
 ---
 
@@ -93,8 +110,8 @@
 - [ ] Một vòng đầy đủ = 28 s
 - [ ] Không lúc nào hai hướng cùng xanh
 
-**Quan sát thực tế:**
-**Kết quả:** Đạt / Không đạt
+**Quan sát thực tế:** Thấy NS xanh 10 s, vàng 3 s, đỏ chung 1 s (2:28–2:42) và EW xanh 10 s (2:14–2:24). Chưa quay trọn một vòng 28 s liên tục với SW[1] = SW[2] = 1.
+**Kết quả:** Một phần (video)
 **Ảnh:** `board_B1.jpg`
 
 ---
@@ -111,8 +128,8 @@
 - [ ] LEDR16 tắt khi vào pha đi bộ
 - [ ] Hết pha đi bộ thì **EW** xanh (HEX4 = 3)
 
-**Quan sát thực tế:**
-**Kết quả:** Đạt / Không đạt
+**Quan sát thực tế:** Quay với SW[1] = SW[2] = 0: LEDR16 sáng, NS xanh 10 s, vàng 3 s, đỏ 1 s, đi bộ 5 s, rồi EW xanh (0:40–0:56).
+**Kết quả:** Đạt (video)
 **Ảnh:** `board_B2.jpg`
 
 ---
@@ -142,8 +159,8 @@
 - [ ] Vàng **đủ 3 s** (03 → 01), không ngắn hơn
 - [ ] Sau đó HEX4 = 7, HEX3–HEX2 = `rr`, HEX1–HEX0 = 00
 
-**Quan sát thực tế:**
-**Kết quả:** Đạt / Không đạt
+**Quan sát thực tế:** Gạt SW[0] khi NS xanh còn khoảng 04: vàng đủ 3 s rồi `7 rr00`, LEDR15 sáng (1:22–1:26).
+**Kết quả:** Đạt (video)
 **Ảnh:** `board_B4.jpg`
 
 ---
@@ -158,8 +175,8 @@
 - [ ] HEX4 = 8 (RECOVER) trong 2 s (02 → 01), toàn đỏ
 - [ ] Sau đó **EW** xanh (HEX4 = 3), vì NS là hướng vừa bị cắt
 
-**Quan sát thực tế:**
-**Kết quả:** Đạt / Không đạt
+**Quan sát thực tế:** Giữ SW[0] = 1 khoảng 50 s (không phải 30 s), thả ra: RECOVER 2 s rồi EW xanh (2:12–2:14).
+**Kết quả:** Đạt (video)
 **Ảnh:** `board_B5.jpg`
 
 ---
@@ -189,8 +206,8 @@
 - [ ] Sau 15 s mới chuyển vàng
 - [ ] Gạt SW[2] = 1 giữa lúc kéo dài: pha xanh kết thúc ở giây kế tiếp
 
-**Quan sát thực tế:**
-**Kết quả:** Đạt / Không đạt
+**Quan sát thực tế:** Thấy pha xanh kéo dài đủ 15 s ở cả hai hướng khi SW[1] = SW[2] = 0. Chưa quay ca xe đến giữa lúc đang kéo dài.
+**Kết quả:** Một phần (video)
 **Ảnh:** `board_B7.jpg`
 
 ---
@@ -205,8 +222,8 @@
 - [ ] Trong lúc giữ: board đứng yên
 - [ ] Khi thả: bắt đầu đếm từ 10
 
-**Quan sát thực tế:**
-**Kết quả:** Đạt / Không đạt
+**Quan sát thực tế:** Bấm KEY[0] hai lần (2:42 lúc hết đỏ chung, 2:48 lúc NS xanh): đều về `0 Gr10`. Chưa quay ca giữ 2 s khi EW đang xanh.
+**Kết quả:** Một phần (video)
 **Ảnh:** `board_B8.jpg`
 
 ---
@@ -221,8 +238,8 @@
 - [ ] Cuối cùng HEX4 = 7
 - [ ] LEDR15 thôi nháy ngay khi công tắc đứng yên
 
-**Quan sát thực tế:**
-**Kết quả:** Đạt / Không đạt
+**Quan sát thực tế:** Gạt nhanh SW[0] khi đang khẩn cấp (3:08–3:12), không phải từ lúc NS xanh: không hướng nào lên xanh, kết thúc ở trạng thái 7.
+**Kết quả:** Một phần (video)
 **Ảnh:** `board_B9.jpg`
 
 ---
@@ -256,7 +273,8 @@
 
 - [ ] Quay về HEX4 = 7 ngay, không chờ hết RECOVER
 
-**Kết quả:** Đạt / Không đạt
+**Quan sát thực tế:** Trong lúc gạt nhanh, mỗi lần bật lại SW[0] giữa RECOVER đều quay về 7 ngay (3:08–3:12).  
+**Kết quả:** Đạt (video)
 
 ---
 
@@ -267,7 +285,8 @@
 - [ ] EW vàng 3 s → HEX4 = 7
 - [ ] Khi thả: 8 (2 s) → **NS** xanh (EW là hướng vừa bị cắt)
 
-**Kết quả:** Đạt / Không đạt
+**Quan sát thực tế:** Gạt SW[0] khi EW xanh: EW vàng 3 s rồi 7 (3:04–3:07). Chưa quay ca thả hẳn để NS lên xanh.  
+**Kết quả:** Một phần (video)
 
 ---
 
@@ -289,7 +308,8 @@
 - [ ] NS xanh chỉ 10 s, không kéo dài lên 15 s
 - [ ] Sau đỏ chung có pha đi bộ
 
-**Kết quả:** Đạt / Không đạt
+**Quan sát thực tế:** SW[2] = 0, bấm KEY[1] khi NS xanh: NS chỉ 10 s và có pha đi bộ sau đỏ chung (0:40–0:56).  
+**Kết quả:** Đạt (video)
 
 ---
 
