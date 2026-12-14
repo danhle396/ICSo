@@ -26,7 +26,7 @@ Thành viên: Lê Thành Danh (23CE010) · Phan Duy Luân (23CE041)
 | Tổng hợp (Quartus II 13.0sp1, one-hot) | 230 LE, 101 thanh ghi, Fmax 130.98 MHz |
 
 Chi tiết: [báo cáo (PDF)](paper/Nhom5_LETHANHDANH_FINAL.pdf) ·
-[slide](VKU-SLIDE_v9_EN.pptx) ·
+[slide](VKU-SLIDE_v11_EN.pptx) ·
 [kế hoạch](PLAN.md) · [kịch bản test trên board](board_test_cases.md)
 
 ### Mã nguồn
